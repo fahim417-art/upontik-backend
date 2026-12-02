@@ -10,6 +10,8 @@ import {
   updateCategoryAdmin,
   getAllOrdersAdmin,
   updateOrderStatusAdmin,
+  deleteOrderAdmin,
+  bulkDeleteOrdersAdmin,
   getHomepageCMSAdmin,
   updateHomepageCMSAdmin,
   getAllCustomersAdmin,
@@ -50,9 +52,11 @@ router.patch("/categories/:id", updateCategoryAdmin);
 
 // Orders
 router.get("/orders", getAllOrdersAdmin);
+router.post("/orders/bulk-delete", bulkDeleteOrdersAdmin);
 router.patch("/orders/:id", updateOrderStatusAdmin);
 router.patch("/orders/:id/status", updateOrderStatusAdmin);
 router.put("/orders/:id", updateOrderStatusAdmin);
+router.delete("/orders/:id", deleteOrderAdmin);
 
 // Homepage CMS
 router.get("/homepage-cms", getHomepageCMSAdmin);

@@ -246,6 +246,48 @@ export async function updateOrderStatusAdmin(req: AuthenticatedRequest, res: Res
   });
 }
 
+export async function deleteOrderAdmin(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+  const isObjectId = mongoose.Types.ObjectId.isValid(id);
+
+  const deleted = await Order.findOneAndDelete({
+    $or: [{ orderNumber: id }, ...(isObjectId ? [{ _id: id }] : [])],
+  });
+
+  if (!deleted) {
+    res.status(404).json({ success: false, error: "Order not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: `Order #${deleted.orderNumber} permanently deleted.`,
+    data: deleted,
+  });
+}
+
+export async function bulkDeleteOrdersAdmin(req: Request, res: Response): Promise<void> {
+  const { ids } = req.body;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    res.status(400).json({ success: false, error: "Order IDs array is required." });
+    return;
+  }
+
+  const validObjectIds = ids
+    .filter((id) => mongoose.Types.ObjectId.isValid(String(id)))
+    .map((id) => new mongoose.Types.ObjectId(String(id)));
+
+  const result = await Order.deleteMany({
+    $or: [{ _id: { $in: validObjectIds } }, { orderNumber: { $in: ids.map(String) } }],
+  });
+
+  res.status(200).json({
+    success: true,
+    message: `${result.deletedCount || 0} order(s) permanently deleted.`,
+    deletedCount: result.deletedCount || 0,
+  });
+}
+
 // 5. Homepage CMS
 export async function getHomepageCMSAdmin(_req: Request, res: Response): Promise<void> {
   let cms: any = await HomepageCMS.findOne().lean();
