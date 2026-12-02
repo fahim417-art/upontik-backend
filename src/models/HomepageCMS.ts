@@ -141,6 +141,31 @@ export interface IHomepageCMS extends Document {
     title: string;
     subtitle: string;
   };
+  sectionVisibility?: {
+    showHero?: boolean;
+    showBenefits?: boolean;
+    showCategories?: boolean;
+    showFeatured?: boolean;
+    showSignature?: boolean;
+    showBrandStory?: boolean;
+    showNewArrivals?: boolean;
+    showTestimonials?: boolean;
+    showNewsletter?: boolean;
+  };
+  storyPage?: {
+    heroBadge?: string;
+    heroTitle?: string;
+    heroSubtitle?: string;
+    section1Tag?: string;
+    section1Title?: string;
+    section1Content?: string;
+    section1Image?: string;
+    section2Tag?: string;
+    section2Title?: string;
+    section2Content?: string;
+    section2Image?: string;
+    quoteText?: string;
+  };
   updatedAt: Date;
 }
 
@@ -359,6 +384,54 @@ const HomepageCMSSchema = new Schema<IHomepageCMS>(
         type: String,
         default:
           "Be the first to discover new collections, updates, and special announcements.",
+      },
+    },
+    sectionVisibility: {
+      showHero: { type: Boolean, default: true },
+      showBenefits: { type: Boolean, default: true },
+      showCategories: { type: Boolean, default: true },
+      showFeatured: { type: Boolean, default: true },
+      showSignature: { type: Boolean, default: true },
+      showBrandStory: { type: Boolean, default: true },
+      showNewArrivals: { type: Boolean, default: true },
+      showTestimonials: { type: Boolean, default: true },
+      showNewsletter: { type: Boolean, default: true },
+    },
+    storyPage: {
+      heroBadge: { type: String, default: "The UPONTIK Genesis • ফুল ও কারুকাজের গল্প" },
+      heroTitle: { type: String, default: "Tradition, Woven Into Modern Living." },
+      heroSubtitle: {
+        type: String,
+        default:
+          "UPONTIK exists to honor generational craftsmanship while designing architectural bags that belong effortlessly in modern city rhythms.",
+      },
+      section1Tag: { type: String, default: "Materiality & Form" },
+      section1Title: { type: String, default: "The Architecture of the Dhol Bag" },
+      section1Content: {
+        type: String,
+        default:
+          "Our signature silhouette draws inspiration from traditional South Asian folk percussion—the dhol. Each handle is individually turned from solid reclaimed mahogany and teak, hand-polished with beeswax.",
+      },
+      section1Image: {
+        type: String,
+        default:
+          "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=85&w=1000",
+      },
+      section2Tag: { type: String, default: "Generational Threads" },
+      section2Title: { type: String, default: "Textiles with Tactile Depth" },
+      section2Content: {
+        type: String,
+        default:
+          "UPONTIK celebrates the deliberate texture of loomed cotton, heavy canvas, and intricate brocade panels—lined with durable cotton twill so every bag endures as an heirloom piece.",
+      },
+      section2Image: {
+        type: String,
+        default:
+          "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=85&w=1000",
+      },
+      quoteText: {
+        type: String,
+        default: "Every thread carries the warmth of Gazipur looms and the vibrant colours of Bengal.",
       },
     },
   },

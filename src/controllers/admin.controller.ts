@@ -9,6 +9,7 @@ import { Coupon } from "../models/Coupon.js";
 import { HomepageCMS } from "../models/HomepageCMS.js";
 import { StoreSetting } from "../models/StoreSetting.js";
 import { Review } from "../models/Review.js";
+import { ChatMessage } from "../models/ChatMessage.js";
 import { slugify } from "../utils/helpers.js";
 
 // 1. Dashboard Metrics
@@ -268,7 +269,7 @@ export async function updateHomepageCMSAdmin(req: Request, res: Response): Promi
   });
 }
 
-// 6. Customers Directory
+// 6. Customers Directory & Cascade Deletion
 export async function getAllCustomersAdmin(_req: Request, res: Response): Promise<void> {
   const customers = await User.find({ role: "customer" })
     .select("-passwordHash")
@@ -276,6 +277,85 @@ export async function getAllCustomersAdmin(_req: Request, res: Response): Promis
     .lean();
 
   res.status(200).json({ success: true, data: customers });
+}
+
+async function cascadeDeleteCustomers(rawIds: string[]): Promise<{
+  deletedUsers: number;
+  deletedOrders: number;
+  deletedChats: number;
+  deletedReviews: number;
+}> {
+  const validIds = rawIds.filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+  if (validIds.length === 0) {
+    return { deletedUsers: 0, deletedOrders: 0, deletedChats: 0, deletedReviews: 0 };
+  }
+
+  const users = await User.find({ _id: { $in: validIds }, role: "customer" })
+    .select("_id email")
+    .lean();
+
+  if (users.length === 0) {
+    return { deletedUsers: 0, deletedOrders: 0, deletedChats: 0, deletedReviews: 0 };
+  }
+
+  const userObjectIds = users.map((u) => u._id);
+  const userStringIds = users.map((u) => String(u._id));
+  const sessionIds = userStringIds.map((id) => `cust_${id}`);
+  const emails = users.map((u) => u.email).filter(Boolean);
+
+  const [orderRes, chatRes, reviewRes, userRes] = await Promise.all([
+    Order.deleteMany({
+      $or: [
+        { userId: { $in: userObjectIds } },
+        ...(emails.length > 0 ? [{ "customerInformation.email": { $in: emails } }] : []),
+      ],
+    }),
+    ChatMessage.deleteMany({
+      $or: [
+        { customerId: { $in: userStringIds } },
+        { sessionId: { $in: sessionIds } },
+      ],
+    }),
+    Review.deleteMany({ userId: { $in: userObjectIds } }),
+    User.deleteMany({ _id: { $in: userObjectIds }, role: "customer" }),
+  ]);
+
+  return {
+    deletedUsers: userRes.deletedCount || 0,
+    deletedOrders: orderRes.deletedCount || 0,
+    deletedChats: chatRes.deletedCount || 0,
+    deletedReviews: reviewRes.deletedCount || 0,
+  };
+}
+
+export async function deleteCustomerAdmin(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+  const stats = await cascadeDeleteCustomers([id]);
+  if (stats.deletedUsers === 0) {
+    res.status(404).json({ success: false, error: "Customer not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: `Customer and ${stats.deletedOrders} associated order(s) permanently deleted.`,
+    data: stats,
+  });
+}
+
+export async function bulkDeleteCustomersAdmin(req: Request, res: Response): Promise<void> {
+  const { ids } = req.body;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    res.status(400).json({ success: false, error: "Customer IDs array is required." });
+    return;
+  }
+
+  const stats = await cascadeDeleteCustomers(ids);
+  res.status(200).json({
+    success: true,
+    message: `${stats.deletedUsers} customer(s) and ${stats.deletedOrders} order(s) permanently deleted.`,
+    data: stats,
+  });
 }
 
 // 7. Coupons Management

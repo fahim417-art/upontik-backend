@@ -108,6 +108,7 @@ export async function login(req: Request, res: Response): Promise<void> {
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar: user.avatar,
       token,
     },
   });
@@ -278,6 +279,7 @@ export async function getMe(req: AuthenticatedRequest, res: Response): Promise<v
       email: user.email,
       phone: user.phone,
       role: user.role,
+      avatar: user.avatar,
       addresses: user.addresses || [],
     },
   });
@@ -289,7 +291,7 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response): P
     return;
   }
 
-  const { name, phone, addresses } = req.body;
+  const { name, phone, addresses, avatar } = req.body;
   const user = await User.findById(req.user.userId);
   if (!user) {
     res.status(404).json({ success: false, error: "Patron account not found" });
@@ -299,6 +301,7 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response): P
   if (name !== undefined) user.name = name;
   if (phone !== undefined) user.phone = phone;
   if (addresses !== undefined) user.addresses = addresses;
+  if (avatar !== undefined) user.avatar = avatar;
 
   await user.save();
 
@@ -311,6 +314,7 @@ export async function updateProfile(req: AuthenticatedRequest, res: Response): P
       email: user.email,
       phone: user.phone,
       role: user.role,
+      avatar: user.avatar,
       addresses: user.addresses || [],
     },
   });

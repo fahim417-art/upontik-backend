@@ -11,8 +11,9 @@ export interface ICoupon extends Document {
   usageLimit?: number;
   usedCount: number;
   isActive: boolean;
-  appliesTo: "all" | "selective";
+  appliesTo: "all" | "selective" | "categories";
   productSlugs?: string[];
+  categorySlugs?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,8 +42,9 @@ const CouponSchema = new Schema<ICoupon>(
     usageLimit: { type: Number },
     usedCount: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true, index: true },
-    appliesTo: { type: String, enum: ["all", "selective"], default: "all" },
+    appliesTo: { type: String, enum: ["all", "selective", "categories"], default: "all" },
     productSlugs: { type: [String], default: [] },
+    categorySlugs: { type: [String], default: [] },
   },
   { timestamps: true }
 );

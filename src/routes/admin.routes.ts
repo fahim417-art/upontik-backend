@@ -13,6 +13,8 @@ import {
   getHomepageCMSAdmin,
   updateHomepageCMSAdmin,
   getAllCustomersAdmin,
+  deleteCustomerAdmin,
+  bulkDeleteCustomersAdmin,
   getAllCouponsAdmin,
   createCouponAdmin,
   updateCouponAdmin,
@@ -60,6 +62,8 @@ router.put("/homepage", updateHomepageCMSAdmin);
 
 // Customers
 router.get("/customers", getAllCustomersAdmin);
+router.post("/customers/bulk-delete", bulkDeleteCustomersAdmin);
+router.delete("/customers/:id", deleteCustomerAdmin);
 
 // Coupons
 router.get("/coupons", getAllCouponsAdmin);

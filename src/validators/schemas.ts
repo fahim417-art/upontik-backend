@@ -85,7 +85,7 @@ export const CategorySchema = z.object({
   name: z.string().min(2, "Category name is required"),
   slug: z.string().optional(),
   description: z.string().min(5, "Description is required"),
-  image: z.string().url("Valid cover image URL is required"),
+  image: z.string().min(1, "Cover image is required"),
   displayOrder: z.number().int().default(0),
   isActive: z.boolean().default(true),
 });
@@ -100,8 +100,9 @@ export const CouponSchema = z.object({
   expiryDate: z.string().or(z.date()),
   usageLimit: z.number().int().optional(),
   isActive: z.boolean().default(true),
-  appliesTo: z.enum(["all", "selective"]).default("all"),
+  appliesTo: z.enum(["all", "selective", "categories"]).default("all"),
   productSlugs: z.array(z.string()).optional(),
+  categorySlugs: z.array(z.string()).optional(),
 });
 
 export const ReviewSchema = z.object({
